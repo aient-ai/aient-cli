@@ -17,8 +17,11 @@ laptop and its credentials.
 
 The current release is `0.12.9` for macOS and Linux on Intel and Arm.
 
-## Quickstart
+## Quickstart—prompt version
 
+> Please install and configure aient-ai/aient-cli locally so that I can call the aient binary on my path. Then spawn a sandbox after enabling sandboxes in the dev environment for aient using the MCP, and set up a hello world example with a port forward. Preview for that hello world example. 
+
+## Quickstart—the commands
 ### 1. Install
 
 Download the release for your machine and its signed checksum manifest:
