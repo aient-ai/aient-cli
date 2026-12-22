@@ -15,7 +15,7 @@ laptop and its credentials.
   ask the aient-cto reviewer for an independent review of a pull request.
 - **A release you can verify.** Every release is a static binary with signed checksums, an SBOM and SLSA provenance.
 
-The current release is `0.12.12` for macOS and Linux on Intel and Arm.
+The current release is `0.12.13` for macOS and Linux on Intel and Arm.
 
 ## Quickstart—prompt version
 
@@ -28,7 +28,7 @@ The current release is `0.12.12` for macOS and Linux on Intel and Arm.
 Download the release for your machine and its signed checksum manifest:
 
 ```sh
-VERSION=0.12.12
+VERSION=0.12.13
 case "$(uname -s)-$(uname -m)" in
   Darwin-x86_64) TARGET=darwin_amd64 ;;
   Darwin-arm64) TARGET=darwin_arm64 ;;
