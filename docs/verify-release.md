@@ -2,7 +2,7 @@
 
 _Back to the [README](../README.md)_
 
-The [Quickstart](../README.md#quickstart) verifies the signed checksum manifest. This page adds the full build-provenance check.
+The [Quickstart](../README.md#quickstartthe-commands) verifies the signed checksum manifest. This page adds the full build-provenance check.
 
 For the full build-provenance check, also download `multiple.intoto.jsonl` and
 use a current [GitHub CLI](https://cli.github.com/) to verify the Sigstore

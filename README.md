@@ -15,19 +15,20 @@ laptop and its credentials.
   ask the aient-cto reviewer for an independent review of a pull request.
 - **A release you can verify.** Every release is a static binary with signed checksums, an SBOM and SLSA provenance.
 
-The current release is `0.12.9` for macOS and Linux on Intel and Arm.
+The current release is `0.12.12` for macOS and Linux on Intel and Arm.
 
 ## Quickstart—prompt version
 
-> Please install and configure aient-ai/aient-cli locally so that I can call the aient binary on my path. Then spawn a sandbox after enabling sandboxes in the dev environment for aient using the MCP, and set up a hello world example with a port forward. Preview for that hello world example. 
+> Please install and configure aient-ai/aient-cli locally so that I can call the aient binary on my path. Then spawn a sandbox after enabling sandboxes in the dev environment for aient using the MCP, and set up a hello world example with a port forward. Preview for that hello world example.
 
 ## Quickstart—the commands
+
 ### 1. Install
 
 Download the release for your machine and its signed checksum manifest:
 
 ```sh
-VERSION=0.12.9
+VERSION=0.12.12
 case "$(uname -s)-$(uname -m)" in
   Darwin-x86_64) TARGET=darwin_amd64 ;;
   Darwin-arm64) TARGET=darwin_arm64 ;;

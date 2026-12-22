@@ -2,6 +2,35 @@
 
 _Back to the [README](../README.md)_
 
+## Teleport a named session
+
+Run `aient teleport --help` to check availability in your installed CLI. In a
+local Claude Code session, run `/rename fix-login`. From its Git checkout, run:
+
+```sh
+aient --profile aient teleport "fix-login" --agent claude --sandbox-login --sync
+```
+
+Leave the parent and any Team teammates running when you start teleport.
+The CLI identifies the saved Team, prepares the sandbox, then checkpoints and
+stops the selected local processes before resuming the session. Claude Code
+handles sign-in and renewal in the attached sandbox. Use `/login` if Claude shows
+its command prompt. The CLI transfers the saved conversation and workspace.
+
+Detach with tmux's `Ctrl-B`, then `D`. Repeat the named command to reconnect and
+resume two-way file sync. Stop the retained execution before returning its saved
+conversation and files into a fresh local checkout:
+
+```sh
+aient --profile aient teleport "fix-login" --agent claude --sync
+aient --profile aient sandbox session stop fix-login --agent claude
+aient --profile aient sandbox session return fix-login --agent claude \
+  --output /absolute/new/returned-work --resume
+```
+
+Return uses an isolated local Claude config. Sign in locally if Claude requests
+it. For a named Codex session, run `aient teleport "fix-tests" --agent codex --sync`.
+
 ## Native Claude Code and Codex sessions
 
 Continue a stopped local native session in an existing Aient sandbox, then bring
