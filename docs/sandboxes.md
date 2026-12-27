@@ -58,6 +58,11 @@ the exact recovery command.
 are stored with the sandbox and are not secret; use environment secrets for credentials. A sandbox whose start-up keeps
 failing ends `failed`, and the create prints its reason.
 
+## Network
+
+Sandboxes reach public addresses on the internet. To reach a service on your private network, run a VPN client such as
+Tailscale inside the sandbox.
+
 ## Environment secrets
 
 Organisation owners and administrators can set or replace an encrypted environment secret after consenting to the
