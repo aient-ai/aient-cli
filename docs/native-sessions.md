@@ -60,7 +60,7 @@ The checkpoint prints its private path and exact teleport command, including
 `--team-checkpoint`. In-process teammates come from the parent's saved sidecars;
 ordinary saved subagents do not need a Team checkpoint. Exit every local
 teammate and the parent before running the printed Team teleport command.
-The Team adapter is qualified for Claude Code 2.1.312 remotely and 2.1.314
+The Team adapter is qualified for Claude Code 2.1.352 remotely and 2.1.314
 locally. A 2.1.318 source journey has also been exercised through these
 remote/local versions; this does not qualify every other source version or
 terminal-backend combination. It restores selected saved members and tracks new
