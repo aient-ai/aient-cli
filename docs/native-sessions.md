@@ -17,6 +17,11 @@ stops the selected local processes before resuming the session. Claude Code
 handles sign-in and renewal in the attached sandbox. Use `/login` if Claude shows
 its command prompt. The CLI transfers the saved conversation and workspace.
 
+Pass `--profile` with your own login, as above, to read, steer and stop the
+session in Aient too. Without it, the CLI can use the repository's project login,
+which isn't allowed to steer agents. Teleport then says so before it moves
+anything and, in a terminal, asks whether to go on.
+
 Detach with tmux's `Ctrl-B`, then `D`. Repeat the named command to reconnect and
 resume two-way file sync. Stop the retained execution before returning its saved
 conversation and files into a fresh local checkout:
@@ -24,12 +29,15 @@ conversation and files into a fresh local checkout:
 ```sh
 aient --profile aient teleport "fix-login" --agent claude --sync
 aient --profile aient sandbox session stop fix-login --agent claude
-aient --profile aient sandbox session return fix-login --agent claude \
+aient --profile aient teleport return fix-login --agent claude \
   --output /absolute/new/returned-work --resume
 ```
 
 Return uses an isolated local Claude config. Sign in locally if Claude requests
 it. For a named Codex session, run `aient teleport "fix-tests" --agent codex --sync`.
+
+To keep your Claude or Codex login off the sandbox altogether, teleport with
+[your own model proxy](model-proxy.md).
 
 ## Native Claude Code and Codex sessions
 
@@ -110,10 +118,10 @@ laptop sessions' canonical memory. `--sync` watches selected workspace files, no
 config memory. This default-memory scope does not promise custom memory locations
 or per-agent memory overrides.
 
-Native conversations, including Claude's saved subagents and Team teammates,
-remain behind retained sandbox executions; they are not imported as first-class Aient chats or Agent Task history. Use
-`session status` to inspect the execution, and `session attach` or native tools
-to inspect the conversations.
+Aient shows a teleported session as a Thread, and prints the link: members of
+your organisation can read the conversation, write to the agent and stop its turn.
+Teammates and subagents have Threads below it. Use `session status` to inspect
+the execution, and `session attach` to work in the terminal.
 
 The execution budget defaults to eight hours. Choose another finite budget
 with `--budget 8h`; it must fit the sandbox's remaining lifetime. In the native
@@ -170,7 +178,7 @@ any retained tmux pane before returning:
 
 ```sh
 aient --profile NAME sandbox session stop native-work --agent claude
-aient --profile NAME sandbox session return native-work --agent claude --resume
+aient --profile NAME teleport return native-work --agent claude --resume
 ```
 
 Return creates a fresh local envelope beside the original, preserving every
@@ -180,8 +188,8 @@ nonignored new files and selected initialized child repositories.
 layout under `trees/`. Resume selects the mapped primary checkout, which need
 not be `trees/root`. `--resume` launches the local native agent there and resumes
 the saved conversation. Omitting it completes the download and prints a resume
-command. Team export needs no local Claude binary: it prints an Aient
-`session return ... --resume` command, which requires qualified Claude Code
+command. Team export needs no local Claude binary: it prints an
+`aient teleport return ... --resume` command, which requires qualified Claude Code
 2.1.314 when you choose to resume.
 Verified return inputs survive interruption; a completed return retries offline
 only while its destination still matches. Later local edits and the original

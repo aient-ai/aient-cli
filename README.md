@@ -15,7 +15,7 @@ laptop and its credentials.
   ask the aient-cto reviewer for an independent review of a pull request.
 - **A release you can verify.** Every release is a static binary with signed checksums, an SBOM and SLSA provenance.
 
-The current release is `0.12.14` for macOS and Linux on Intel and Arm.
+The current release is `0.12.17` for macOS and Linux on Intel and Arm.
 
 ## Quickstart—prompt version
 
@@ -28,7 +28,7 @@ The current release is `0.12.14` for macOS and Linux on Intel and Arm.
 Download the release for your machine and its signed checksum manifest:
 
 ```sh
-VERSION=0.12.14
+VERSION=0.12.17
 case "$(uname -s)-$(uname -m)" in
   Darwin-x86_64) TARGET=darwin_amd64 ;;
   Darwin-arm64) TARGET=darwin_arm64 ;;
@@ -139,7 +139,7 @@ aient --profile aient sandbox session setup native-work --agent claude
 aient --profile aient sandbox session teleport native-work "$PWD" --agent claude
 ```
 
-Detach with `Ctrl-B` then `D`; `session attach` reconnects and `session return` brings the work back. See
+Detach with `Ctrl-B` then `D`; `session attach` reconnects and `aient teleport return` brings the work back. See
 [Native sessions](docs/native-sessions.md).
 
 ## Further documentation
@@ -148,6 +148,7 @@ Detach with `Ctrl-B` then `D`; `session attach` reconnects and `session return` 
 | --- | --- |
 | [Sandboxes](docs/sandboxes.md) | `sandbox run`, `exec`, `sync`: file selection, submodules, environments and sizes, secrets, reconnecting to output |
 | [Native Claude Code and Codex sessions](docs/native-sessions.md) | Teleport a session into a sandbox, attach, sync, and return it to your laptop |
+| [Teleport with your own model proxy](docs/model-proxy.md) | Run a proxy that keeps your Claude or Codex login on your own machine, and teleport a session that uses it |
 | [Live file sync](docs/live-sync.md) | Experimental: stream selected file saves into a running sandbox |
 | [Aient Agents](docs/agents.md) | Follow, message, steer and answer an Aient Agent; run commands in its worktree |
 | [Pull request reviews](docs/reviews.md) | `aient review` and the aient-cto reviewer |

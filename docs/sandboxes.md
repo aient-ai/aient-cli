@@ -60,8 +60,17 @@ failing ends `failed`, and the create prints its reason.
 
 ## Network
 
-Sandboxes reach public addresses on the internet. To reach a service on your private network, run a VPN client such as
-Tailscale inside the sandbox.
+Sandboxes have outgoing internet access. A VPN client such as Tailscale inside the sandbox connects it to your private
+network.
+
+A sandbox can send UDP, which HTTP/3 and direct Tailscale connections use. `--udp=off` on `aient sandbox create`,
+`aient sandbox run` or `aient teleport` starts one that can't: DNS lookups and ping still work, and programs fall back to
+TCP. Tailscale then goes through its relays. An organisation owner or administrator can turn UDP off for all new
+sandboxes of an environment, and `--udp=on` or `--udp=off` wins over that default. A sandbox keeps what it was created
+with. Some sandboxes can't close UDP, such as those with `--env`, `--block-volume` or a fraction of a CPU core: there
+`--udp=off` is refused and nothing starts.
+With UDP off for an environment, that includes pull request E2E runs, and Aient's pull request reviews when it is the
+organisation's default environment. Settings lists what stops before you save.
 
 ## Environment secrets
 
@@ -82,6 +91,11 @@ credentials cannot set environment secrets; the error names the host profile to 
 `--profile aient`. Secret values are never returned by the command.
 
 ## What gets synced
+
+A sync replaces the project folder in the sandbox with your local version. Changes and commits that exist only in the
+sandbox are removed, so push them with Git from the sandbox or copy them out with `aient sandbox files get` first. To keep a directory that Git does not track, pass `--preserve-remote-dir PATH`; see
+[Keeping or resetting remote directories](#keeping-or-resetting-remote-directories). A program that is running in the
+project folder can keep working in the old copy of the folder.
 
 Synchronization needs a complete, self-contained local Git repository. Shallow, partial, alternate-backed, grafted or
 replace-influenced clones are rejected before upload; make a standalone complete clone first.
@@ -104,6 +118,39 @@ add a narrow include such as `--include 'fixtures/local-only/**'`.
 `sandbox run` and `sandbox exec --workspace` accept `--workspace-commit` with a full commit ID to sync that commit and
 its history without staged, unstaged or untracked edits. Use the default remote directory; extra-file selection, reset
 and `node_modules` preservation are unavailable in this mode.
+
+### Work that exists only in the sandbox
+
+A sync replaces the project folder in the sandbox. If commits, uncommitted changes or new files exist only there, the
+CLI changes nothing, lists them and exits with an error. Scripts and terminals behave the same. Then choose which
+side wins:
+
+```sh
+# Bring the sandbox's files here.
+aient sandbox sync retained-sandbox . \
+  --environment development --repository owner/repository \
+  --overwrite-local
+
+# Replace the project folder in the sandbox with your local version.
+aient sandbox sync retained-sandbox . \
+  --environment development --repository owner/repository \
+  --overwrite-sandbox
+```
+
+`--overwrite-local` changes only files that differ. Your branches, commits, staged changes, ignored files and new local
+files stay. The CLI keeps every file it replaces and prints the folder. Commits made in the sandbox stay there, so push
+them from the sandbox to keep them. `aient sandbox exec --workspace` takes only `--overwrite-sandbox`. Files that Git ignores
+aren't checked, and a sync removes them unless you preserve their directory. Programs that run in the project folder
+keep working in the old folder, so what they write there after the sync is lost.
+
+`aient sandbox session teleport` into a sandbox that is already in use follows the same rule. It takes only
+`--overwrite-sandbox`.
+
+Each computer remembers what it sent last. The first sync into a sandbox that another computer or an older CLI synced
+can therefore stop once and list files that you changed yourself.
+
+An open terminal or a running command can hold the project folder. The sync then waits for up to 15 minutes and tells
+you to close it. Press Ctrl-C to stop waiting.
 
 ### Keeping or resetting remote directories
 
