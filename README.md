@@ -15,7 +15,7 @@ laptop and its credentials.
   ask the aient-cto reviewer for an independent review of a pull request.
 - **A release you can verify.** Every release is a static binary with signed checksums, an SBOM and SLSA provenance.
 
-The current release is `0.12.17` for macOS and Linux on Intel and Arm.
+The current release is `0.12.18` for macOS and Linux on Intel and Arm.
 
 ## Quickstart—prompt version
 
@@ -28,7 +28,7 @@ The current release is `0.12.17` for macOS and Linux on Intel and Arm.
 Download the release for your machine and its signed checksum manifest:
 
 ```sh
-VERSION=0.12.17
+VERSION=0.12.18
 case "$(uname -s)-$(uname -m)" in
   Darwin-x86_64) TARGET=darwin_amd64 ;;
   Darwin-arm64) TARGET=darwin_arm64 ;;
@@ -102,8 +102,8 @@ Make sure `${HOME}/bin` is on your `PATH`. To upgrade, repeat these steps with a
 ### 2. Sign in
 
 ```sh
-aient auth login --profile aient
-aient --profile aient environment list
+aient auth login
+aient environment list
 ```
 
 `auth login` opens Aient's consent page in your browser. An administrator must first enable CLI development on the
@@ -135,8 +135,8 @@ Exit Claude Code in your checkout, then move its latest saved session into a san
 
 ```sh
 aient sandbox run --environment development --name native-work --keep -- true
-aient --profile aient sandbox session setup native-work --agent claude
-aient --profile aient sandbox session teleport native-work "$PWD" --agent claude
+aient sandbox session setup native-work --agent claude
+aient sandbox session teleport native-work "$PWD" --agent claude
 ```
 
 Detach with `Ctrl-B` then `D`; `session attach` reconnects and `aient teleport return` brings the work back. See

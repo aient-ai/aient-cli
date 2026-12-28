@@ -78,17 +78,17 @@ Organisation owners and administrators can set or replace an encrypted environme
 dedicated write capability:
 
 ```sh
-aient --profile example auth login
+aient auth login
 printf '%s' "$STRIPE_SECRET_KEY" |
-  aient --profile example environment secrets set \
+  aient --login own environment secrets set \
     --environment development \
     STRIPE_SECRET_KEY \
     --stdin
 ```
 
-The profile selects the organisation and `--environment` is required. In a configured project, restricted project
-credentials cannot set environment secrets; the error names the host profile to select explicitly, for example
-`--profile aient`. Secret values are never returned by the command.
+Your login selects the organisation, and `--environment` is required. A project's login can't set environment secrets,
+so the command needs your own; it reads a pipe here, so it can't choose that by itself. Secret values are never returned
+by the command.
 
 ## What gets synced
 
@@ -100,7 +100,8 @@ project folder can keep working in the old copy of the folder.
 Synchronization needs a complete, self-contained local Git repository. Shallow, partial, alternate-backed, grafted or
 replace-influenced clones are rejected before upload; make a standalone complete clone first.
 
-By default the CLI sends your Git-tracked files with their staged and unstaged changes. To also sync non-ignored
+By default the CLI sends your Git-tracked files with their staged and unstaged changes. A tracked file that you deleted
+is deleted in the sandbox too, and its deletion shows there as staged, also when it isn't staged locally. To also sync non-ignored
 untracked files and filter out generated ones, supply exclusions without includes:
 
 ```sh
@@ -179,8 +180,8 @@ Both options fail before upload when their meaning would be ambiguous.
 
 ### Submodules
 
-Repositories with initialized submodules are rejected by default. When a build needs the parent repository without the
-child content, opt into the Gitlink-only form:
+By default a sync copies every submodule that you have checked out. When a build needs the parent repository without the
+child content, leave the submodules out:
 
 ```sh
 aient sandbox run --environment development \

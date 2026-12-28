@@ -8,7 +8,7 @@ Run `aient teleport --help` to check availability in your installed CLI. In a
 local Claude Code session, run `/rename fix-login`. From its Git checkout, run:
 
 ```sh
-aient --profile aient teleport "fix-login" --agent claude --sandbox-login --sync
+aient teleport "fix-login" --agent claude --sandbox-login --sync
 ```
 
 Leave the parent and any Team teammates running when you start teleport.
@@ -17,24 +17,43 @@ stops the selected local processes before resuming the session. Claude Code
 handles sign-in and renewal in the attached sandbox. Use `/login` if Claude shows
 its command prompt. The CLI transfers the saved conversation and workspace.
 
-Pass `--profile` with your own login, as above, to read, steer and stop the
-session in Aient too. Without it, the CLI can use the repository's project login,
-which isn't allowed to steer agents. Teleport then says so before it moves
-anything and, in a terminal, asks whether to go on.
+Aient shows the session too, so that you can read, steer and stop it there. That
+needs your own login, because a repository's project login isn't allowed to steer
+agents. In a terminal, teleport uses your own login and says which one. If you
+have none that fits, it stops before it moves anything and names the command that
+helps. A script adds `--login own`. With `--login project`, the session teleports
+without Aient showing it. Later commands use the login that started the session.
+See [Which login a command uses](authentication.md#which-login-a-command-uses).
 
 Detach with tmux's `Ctrl-B`, then `D`. Repeat the named command to reconnect and
 resume two-way file sync. Stop the retained execution before returning its saved
 conversation and files into a fresh local checkout:
 
 ```sh
-aient --profile aient teleport "fix-login" --agent claude --sync
-aient --profile aient sandbox session stop fix-login --agent claude
-aient --profile aient teleport return fix-login --agent claude \
+aient teleport "fix-login" --agent claude --sync
+aient sandbox session stop fix-login --agent claude
+aient teleport return fix-login --agent claude \
   --output /absolute/new/returned-work --resume
 ```
 
 Return uses an isolated local Claude config. Sign in locally if Claude requests
 it. For a named Codex session, run `aient teleport "fix-tests" --agent codex --sync`.
+
+That takes along the Codex login on this computer. To give Codex a login of its
+own in the sandbox, add `--sandbox-login`:
+
+```sh
+aient teleport "fix-tests" --agent codex --sandbox-login --sync
+```
+
+Before the session starts, your terminal shows a link and a code from Codex. Open
+the link in any browser, sign in with your ChatGPT account and enter the code. If
+ChatGPT refuses device codes, switch them on in ChatGPT under **Settings >
+Security and login**. In a ChatGPT workspace, an admin allows them in the
+workspace's permissions. A code works for 15 minutes, then you get a new one.
+
+Codex keeps and renews that login in the sandbox. Return and
+`aient sandbox delete` sign it out again.
 
 To keep your Claude or Codex login off the sandbox altogether, teleport with
 [your own model proxy](model-proxy.md).
@@ -59,7 +78,7 @@ live. Obtain each selected split teammate's actual Session ID from `/status`
 and repeat `--teammate-session NAME=UUID` for every selected split member:
 
 ```sh
-aient --profile NAME sandbox session checkpoint /absolute/local/worktree \
+aient sandbox session checkpoint /absolute/local/worktree \
   --session "fix-login" \
   --teammate-session "worker-one=<worker-session-uuid>"
 ```
@@ -68,8 +87,8 @@ The checkpoint prints its private path and exact teleport command, including
 `--team-checkpoint`. In-process teammates come from the parent's saved sidecars;
 ordinary saved subagents do not need a Team checkpoint. Exit every local
 teammate and the parent before running the printed Team teleport command.
-The Team adapter is qualified for Claude Code 2.1.352 remotely and 2.1.314
-locally. A 2.1.318 source journey has also been exercised through these
+The Team adapter is qualified remotely for the Claude Code version that
+`aient sandbox session setup` installs, and locally for 2.1.314. A 2.1.318 source journey has also been exercised through these
 remote/local versions; this does not qualify every other source version or
 terminal-backend combination. It restores selected saved members and tracks new
 teammates Claude creates inside the mapped workspace. New saved histories, unstarted reservations
@@ -81,8 +100,8 @@ native tools, then teleport the stopped selected session (for Teams, use the
 checkpoint's printed command):
 
 ```sh
-aient --profile NAME sandbox session setup native-work --agent claude
-aient --profile NAME sandbox session teleport native-work /absolute/local/worktree \
+aient sandbox session setup native-work --agent claude
+aient sandbox session teleport native-work /absolute/local/worktree \
   --agent claude --session "fix-login"
 ```
 
@@ -100,7 +119,7 @@ Git worktree roots with repeatable `--worktree PATH` options; every added root
 must share the primary checkout's Git common directory:
 
 ```sh
-aient --profile NAME sandbox session teleport native-work /absolute/local/worktree \
+aient sandbox session teleport native-work /absolute/local/worktree \
   --agent claude --session "fix-login" --worktree /absolute/local/other-checkout
 ```
 
@@ -129,8 +148,8 @@ terminal, press tmux's `Ctrl-B`, then `D` to detach. You can close the local
 terminal and reconnect to the same running process:
 
 ```sh
-aient --profile NAME sandbox session attach native-work --agent claude
-aient --profile NAME sandbox session status native-work --agent claude
+aient sandbox session attach native-work --agent claude
+aient sandbox session status native-work --agent claude
 ```
 
 The CLI requests 24-hour sandbox retention, capped at the existing hard expiry
@@ -149,7 +168,7 @@ synchronization of regular source files in both directions while that local
 observer is running:
 
 ```sh
-aient --profile NAME sandbox session attach native-work --agent claude --sync
+aient sandbox session attach native-work --agent claude --sync
 ```
 
 The handoff retains its source selection: tracked files stay selected, ordinary
@@ -177,8 +196,8 @@ the retained execution to confirm its native writers have stopped and close
 any retained tmux pane before returning:
 
 ```sh
-aient --profile NAME sandbox session stop native-work --agent claude
-aient --profile NAME teleport return native-work --agent claude --resume
+aient sandbox session stop native-work --agent claude
+aient teleport return native-work --agent claude --resume
 ```
 
 Return creates a fresh local envelope beside the original, preserving every

@@ -5,26 +5,24 @@ _Back to the [README](../README.md)_
 Follow and steer the Aient Agents working in your organisation from the terminal: read their status and events, send
 messages, answer their questions, cancel work, and run commands in the Agent's own worktree.
 
-Use a named customer OAuth profile (see [Sign-in and credentials](authentication.md)).
-From a configured project, select the refresh-backed customer OAuth profile explicitly with `aient --profile NAME agent ...`:
-project access is limited to sandboxes and doesn't grant access to Agent conversations.
+These commands need your own login, because a project's login covers sandboxes only. In a terminal they choose it by
+themselves; a script adds `--login own`. See [Which login a command uses](authentication.md#which-login-a-command-uses).
 
 ```sh
-PROFILE=aient
-aient auth login --profile "$PROFILE"
-aient --profile "$PROFILE" auth status
-aient --profile "$PROFILE" agent list --search QUERY --status active --limit 20
-aient --profile "$PROFILE" agent status THREAD [--json]
-aient --profile "$PROFILE" agent events THREAD [--follow] [--json]
-aient --profile "$PROFILE" agent message THREAD MESSAGE... [--operation-id UUID] [--immediate] [--capability computer-use] [--json]
-aient --profile "$PROFILE" agent respond THREAD INTERACTION ANSWER... [--operation-id UUID] [--json]
-aient --profile "$PROFILE" agent cancel THREAD [--operation-id UUID] [--json]
-aient --profile "$PROFILE" agent chat THREAD
-aient --profile "$PROFILE" agent execution status EXECUTION [--json]
-aient --profile "$PROFILE" agent execution attach EXECUTION
-aient --profile "$PROFILE" agent execution wait EXECUTION [--json]
-aient --profile "$PROFILE" agent execution cancel EXECUTION [--json]
-aient --profile "$PROFILE" auth logout
+aient auth login
+aient auth status
+aient agent list --search QUERY --status active --limit 20
+aient agent status THREAD [--json]
+aient agent events THREAD [--follow] [--json]
+aient agent message THREAD MESSAGE... [--operation-id UUID] [--immediate] [--capability computer-use] [--json]
+aient agent respond THREAD INTERACTION ANSWER... [--operation-id UUID] [--json]
+aient agent cancel THREAD [--operation-id UUID] [--json]
+aient agent chat THREAD
+aient agent execution status EXECUTION [--json]
+aient agent execution attach EXECUTION
+aient agent execution wait EXECUTION [--json]
+aient agent execution cancel EXECUTION [--json]
+aient auth logout
 ```
 
 Reading needs the `aient.agent.read` scope; messages, answers, cancellation and other changes need `aient.agent.write`.
@@ -36,8 +34,8 @@ The CLI attaches to existing Threads; this release does not start a new Agent Th
 another Aient surface:
 
 ```sh
-aient --profile "$PROFILE" agent list --search QUERY --status active --limit 20
-aient --profile "$PROFILE" agent list --include-archived --cursor CURSOR --json
+aient agent list --search QUERY --status active --limit 20
+aient agent list --include-archived --cursor CURSOR --json
 ```
 
 An exact Thread ID or title query can be combined with status, archive, page-size and cursor filters. Human output
@@ -45,8 +43,8 @@ prints a continuation command that keeps your filters; `--json` emits one page.
 
 ## Messages and steering
 
-An ordinary `agent message` may omit `--operation-id`, and the CLI generates one. `--immediate` requires one explicit,
-stable operation UUID for one logical message; reuse it only to retry the exact same message. It asks the running task to
+If the connection breaks while you send a message, run the same command again: the message arrives once. A script can
+pass `--operation-id` with a UUID of its own and reuse it for retries of that message. `--immediate` asks the running task to
 take the message at its next stable step, without cancelling it. The result is `steered`, `started`, `queued` or `duplicate`, with the task and message
 IDs. If the running task can't take a steering message, the command fails with `cooperative_steering_scope_mismatch`
 instead of reporting acceptance.
@@ -70,7 +68,7 @@ cancellation. `wait` keeps a nonzero exit status.
 ## Sync selected files into an Agent checkout
 
 ```sh
-aient --profile "$PROFILE" agent worktree sync THREAD /absolute/local/repository \
+aient agent worktree sync THREAD /absolute/local/repository \
   --repository OWNER/REPO --path apps/frontend/src/App.tsx --json
 ```
 

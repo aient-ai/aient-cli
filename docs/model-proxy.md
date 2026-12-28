@@ -150,10 +150,12 @@ answers, the proxy and its login work.
 
 ## 4. Teleport
 
-In a Claude Code session, run `/rename fix-login`. Then, from its Git checkout:
+In a Claude Code session, run `/rename fix-login`. Then, from its Git checkout, teleport it. From CLI 0.12.18 on, you can leave
+out `--model-proxy`: teleport uses the proxy in the agent's settings unless you say otherwise, and prints a line about it.
+With CLI 0.12.17 in an Aient project, write `aient --profile aient teleport` in the commands below.
 
 ```sh
-aient --profile aient teleport "fix-login" --model-proxy --tailscale-tag tag:aient-sandbox --sync
+aient teleport "fix-login" --model-proxy --tailscale-tag tag:aient-sandbox --sync
 ```
 
 For Codex, add `--agent codex`. If the sandbox can reach your proxy over the internet, leave `--tailscale-tag` out.
@@ -173,11 +175,18 @@ above:
 
 ```sh
 (umask 077 && pbpaste > ~/tailscale-key)
-aient --profile aient teleport "fix-login" --model-proxy \
+aient teleport "fix-login" --model-proxy \
   --tailscale-tag tag:aient-sandbox --tailscale-key-file ~/tailscale-key --sync
 ```
 
 `pbpaste` prints the clipboard on macOS. Delete the file once the sandbox has joined: `rm ~/tailscale-key`.
+
+From CLI 0.12.18 on, you can pipe the key in instead, so that it is stored in no file:
+
+```sh
+pbpaste | aient teleport "fix-login" --model-proxy \
+  --tailscale-tag tag:aient-sandbox --tailscale-key-file - --sync
+```
 
 If the sandbox joins without exactly that tag, the CLI logs it out again and stops.
 

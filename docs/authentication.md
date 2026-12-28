@@ -15,6 +15,21 @@ aient --profile "$PROFILE" auth logout
 `aient auth login --print-url` and open it in the browser you want while the command waits. Logging in never asks for an
 API key.
 
+The first login becomes your default, and `aient auth login` without a name signs in to it again. Use a name for each
+further login, for example to a second organisation.
+
+## Which login a command uses
+
+In a folder set up as an Aient project, commands use the project's login. It covers sandboxes and can do less than your
+own. When a command needs more and you are at a terminal, the CLI uses your own login for the project's organisation and
+says so before it does anything. If you have several, it takes your default one, or the only one that can do it; if it
+can't tell, it lists the commands to choose from. It never signs in or asks for more access by itself: if no login fits,
+the error names the `aient auth login` command to run.
+
+Scripts and coding agents don't get your own login by themselves. `--login own` asks for it, and `--login project` keeps
+the project's login also at a terminal. `--profile NAME` still names one exact login. An access token from
+`AIENT_ACCESS_TOKEN`, `AIENT_ACCESS_TOKEN_FILE` or `--access-token-file` wins over saved logins, as in CI.
+
 ## Organisation selection
 
 The CLI shows your organisation's name beside its ID, but only the ID decides which organisation a command acts on. The
