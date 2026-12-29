@@ -185,6 +185,21 @@ reported and suspended without reading their bodies; other files continue.
 Full handoff and return preserve larger files within workspace transfer limits.
 A sleeping laptop has no running observer to copy files.
 
+While you are attached, the sync writes nothing over the agent's screen. A
+problem, such as a file that changed on both sides, shows in the status line at
+the bottom. After you detach, the CLI prints how many files it copied and lists
+the problems. `session watch --sync` prints both as they happen. Technical
+details are in `~/.aient/native-sessions/<execution-id>.sync.log`; the summary
+names the file when there was a problem, or always with `--verbose`.
+
+If the connection is lost, the CLI connects again by itself, with no time limit.
+The session goes on in the sandbox meanwhile. The status line shows that you are
+away, and `Ctrl-C` leaves without stopping the session. What you type while the
+connection is away is not sent. The sync then goes on from the last state that it
+knew, so changes and deletions on either side are copied. For a file that changed
+on both sides, the newer version wins and the other one is kept; `aient sandbox
+session recovery list native-work` shows it.
+
 The watcher covers only the worktrees selected at handoff. Worktrees created
 later stay outside it, even if an include pattern matches their files. New
 associated roots return with the full group; returning and teleporting again
