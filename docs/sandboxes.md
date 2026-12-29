@@ -72,6 +72,9 @@ those with `--env`, `--block-volume` or a fraction of a CPU core: there `--udp=o
 With UDP off for an environment, that includes pull request E2E runs, and Aient's pull request reviews when it is the
 organisation's default environment. Settings lists what stops before you save.
 
+Start Tailscale in a sandbox with `TS_DEBUG_MTU=1040` in the environment of `tailscaled`. Its default packets are larger
+than the sandbox network carries, and large transfers then slow down to a few kilobytes a second.
+
 ## Environment secrets
 
 Organisation owners and administrators can set or replace an encrypted environment secret after consenting to the
