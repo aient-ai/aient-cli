@@ -103,8 +103,9 @@ project folder can keep working in the old copy of the folder.
 Synchronization needs a complete, self-contained local Git repository. Shallow, partial, alternate-backed, grafted or
 replace-influenced clones are rejected before upload; make a standalone complete clone first.
 
-By default the CLI sends your Git-tracked files with their staged and unstaged changes. A tracked file that you deleted
-is deleted in the sandbox too, and its deletion shows there as staged, also when it isn't staged locally. To also sync non-ignored
+A sync goes one way only, from your computer to the sandbox. It never brings files or commits back. By default the CLI
+sends your Git-tracked files with their staged and unstaged changes. A tracked file that you deleted is deleted in the
+sandbox too, and its deletion shows there as staged, also when it isn't staged locally. To also sync non-ignored
 untracked files and filter out generated ones, supply exclusions without includes:
 
 ```sh
