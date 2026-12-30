@@ -68,7 +68,7 @@ back to TCP. `--udp=off` on `aient sandbox create`, `aient sandbox run` or `aien
 UDP: DNS lookups and ping still work, and programs fall back to TCP. Tailscale then goes through its relays. An
 organisation owner or administrator can turn UDP off for all new sandboxes of an environment, and `--udp=on` or
 `--udp=off` wins over that default. A sandbox keeps what it was created with. Some sandboxes can't close UDP, such as
-those with `--env`, `--block-volume` or a fraction of a CPU core: there `--udp=off` is refused and nothing starts.
+those with `--env` or `--block-volume`: there `--udp=off` is refused and nothing starts.
 With UDP off for an environment, that includes pull request E2E runs, and Aient's pull request reviews when it is the
 organisation's default environment. Settings lists what stops before you save.
 
