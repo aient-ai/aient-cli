@@ -95,10 +95,9 @@ by the command.
 
 ## What gets synced
 
-A sync replaces the project folder in the sandbox with your local version. Changes and commits that exist only in the
-sandbox are removed, so push them with Git from the sandbox or copy them out with `aient sandbox files get` first. To keep a directory that Git does not track, pass `--preserve-remote-dir PATH`; see
-[Keeping or resetting remote directories](#keeping-or-resetting-remote-directories). A program that is running in the
-project folder can keep working in the old copy of the folder.
+The first sync fills the project folder in the sandbox with your local version. Later ones go both ways: files that
+changed on one side since the last sync travel to the other. The folder stays in place, so programs that run in it go
+on, and files that Git ignores stay. See [Changes on both sides](#changes-on-both-sides).
 
 Synchronization needs a complete, self-contained local Git repository. Shallow, partial, alternate-backed, grafted or
 replace-influenced clones are rejected before upload; make a standalone complete clone first.
@@ -124,38 +123,70 @@ add a narrow include such as `--include 'fixtures/local-only/**'`.
 its history without staged, unstaged or untracked edits. Use the default remote directory; extra-file selection, reset
 and `node_modules` preservation are unavailable in this mode.
 
-### Work that exists only in the sandbox
+### Changes on both sides
 
-A sync replaces the project folder in the sandbox. If commits, uncommitted changes or new files exist only there, the
-CLI changes nothing, lists them and exits with an error. Scripts and terminals behave the same. Then choose which
-side wins:
+`aient sandbox sync` and `aient sandbox exec --workspace` compare both sides with the last sync, and bring them together:
+
+- A file that changed on one side travels to the other, also when it was deleted, renamed or made executable.
+- A new file in the sandbox comes to your computer, unless Git ignores it. A new file on your computer goes to the
+  sandbox when Git tracks it, or when you select it with `--include` or `--exclude`; from then on it travels both ways.
+- Your commits, branch and staged changes go to the sandbox, also after a rebase, an amended commit or a change of
+  branch.
+- Commits that somebody made in the sandbox arrive as the remote-tracking branch `aient/SANDBOX/BRANCH`, and their files
+  as changes in your working folder. The sync prints the command that takes the commits over: `git reset` when you have
+  none of your own, and otherwise `git merge`. Until then the sandbox stays on its own commits.
+- Files that Git ignores stay where they are, and programs that run in the project folder go on.
+
+On your computer a sync makes no commit, moves no branch and stages nothing.
+
+When a file changed on both sides, the sync changes nothing on either side. It names the file, says when each side
+changed it, prints the two commands that decide, and exits with an error. Scripts and terminals behave the same.
 
 ```sh
-# Bring the sandbox's files here.
+# Go on with the sandbox's files.
 aient sandbox sync retained-sandbox . \
   --environment development --repository owner/repository \
   --overwrite-local
 
-# Replace the project folder in the sandbox with your local version.
+# Go on with your files. This replaces the project folder in the sandbox.
 aient sandbox sync retained-sandbox . \
   --environment development --repository owner/repository \
   --overwrite-sandbox
 ```
 
 `--overwrite-local` changes only files that differ. Your branches, commits, staged changes, ignored files and new local
-files stay. The CLI keeps every file it replaces and prints the folder. Commits made in the sandbox stay there, so push
-them from the sandbox to keep them. `aient sandbox exec --workspace` takes only `--overwrite-sandbox`. Files that Git ignores
-aren't checked, and a sync removes them unless you preserve their directory. Programs that run in the project folder
-keep working in the old folder, so what they write there after the sync is lost.
+files stay. The CLI copies every file before it replaces it, and prints the folder. If a file differs but can't be
+brought, for example because Git ignores it on your computer, the command names it and exits with an error.
+A file that Git LFS manages arrives as the sandbox has it: with its content, or as the pointer. `aient sandbox files get` gets such a file. `aient sandbox exec --workspace` takes only `--overwrite-sandbox`.
 
-`aient sandbox session teleport` into a sandbox that is already in use follows the same rule. It takes only
-`--overwrite-sandbox`.
+You can go on saving files while a sync runs. If you save a file at the moment when the sync writes the same file, your
+version stays in place, and the sync tries again. If two versions compete for one place, the sync keeps the older one
+beside the project, and tells you where. If the connection breaks, run the sync again to finish it. If a program saves
+into a file that it had open before the sync, the next sync puts that save back too, for the first ten minutes.
 
-Each computer remembers what it sent last. The first sync into a sandbox that another computer or an older CLI synced
-can therefore stop once and list files that you changed yourself.
+Files count as equal when Git calls them equal, for example when only line endings differ that Git converts.
 
-An open terminal or a running command can hold the project folder. The sync then waits for up to 15 minutes and tells
-you to close it. Press Ctrl-C to stop waiting.
+If the sandbox has a sparse checkout and you change a file that it leaves out, the sync stops and names the file. Run
+`git sparse-checkout disable` there, and sync again.
+
+A sync still replaces the whole project folder in these cases:
+
+- the first time, and when this computer has no record of a sync to this sandbox by CLI 0.12.20 or later
+- with `--overwrite-sandbox`, `--reset-remote-dir` or `--workspace-commit`
+- when more than 64 MiB changed on your computer, or a file that Git LFS manages
+
+Before it replaces the folder, the sync looks for commits and changed files that exist only in the sandbox. If there are
+any, it changes nothing, lists them and exits with an error. Files that Git ignores aren't checked. They are removed,
+unless you preserve their directory. The check doesn't see a commit that no branch, tag or stash holds any more, or work
+that somebody saves in the seconds while the folder is replaced. Programs that run in the project folder keep working in
+the old folder, so what they write there after the sync is lost.
+
+`aient sandbox session teleport` always replaces the folder, after the same check. It takes only `--overwrite-sandbox`.
+The two-way sync of a teleported session, `teleport --sync`, does not stop when a file changed on both sides: the newest
+save wins.
+
+An open terminal or a running command can hold the project folder. A sync that replaces the folder, or that sends many
+changes, then waits for up to 15 minutes and tells you to close it. Press Ctrl-C to stop waiting.
 
 ### Keeping or resetting remote directories
 
@@ -226,6 +257,8 @@ the retained tail goes to stderr between an
 `aient: output incomplete: end of retained tail` line, and the exit status is 74 instead of the command's own status.
 `--json` reports the gap as an `execution_output_gap` event and also exits 74. Use `--detach` to return once the
 execution is accepted. `sandbox shell` opens a fresh interactive terminal that can't be resumed.
+Git and `gh` in it have the same access to GitHub as a command that you run with `sandbox exec`, for at most an hour. Then
+open a new shell.
 
 The longest supervised command budget is `23h56m18s`; larger values are rejected before the sandbox is contacted.
 

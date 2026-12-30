@@ -26,18 +26,17 @@ without Aient showing it. Later commands use the login that started the session.
 See [Which login a command uses](authentication.md#which-login-a-command-uses).
 
 Detach with tmux's `Ctrl-B`, then `D`. Repeat the named command to reconnect and
-resume two-way file sync. Stop the retained execution before returning its saved
-conversation and files into a fresh local checkout:
+resume two-way file sync. To bring the conversation and the files back into the
+project that they left, stop the session and return it:
 
 ```sh
 aient teleport "fix-login" --agent claude --sync
 aient sandbox session stop fix-login --agent claude
-aient teleport return fix-login --agent claude \
-  --output /absolute/new/returned-work --resume
+aient teleport return fix-login --agent claude --resume
 ```
 
-Return uses an isolated local Claude config. Sign in locally if Claude requests
-it. For a named Codex session, run `aient teleport "fix-tests" --agent codex --sync`.
+[What happens to changes that you made meanwhile](#bring-a-session-back) is below.
+For a named Codex session, run `aient teleport "fix-tests" --agent codex --sync`.
 
 That takes along the Codex login on this computer. To give Codex a login of its
 own in the sandbox, add `--sandbox-login`:
@@ -61,7 +60,7 @@ To keep your Claude or Codex login off the sandbox altogether, teleport with
 ## Native Claude Code and Codex sessions
 
 Continue a stopped local native session in an existing Aient sandbox, then bring
-its saved conversation and selected Git worktrees back to a fresh local destination.
+its saved conversation and selected Git worktrees back into your project.
 Claude handoffs include the selected parent's saved subagents and checkpointed
 Team teammates. Native files remain the conversation authority.
 
@@ -132,10 +131,47 @@ For a Team, add these flags to the checkpoint's printed teleport command.
 
 Claude's default project auto memory also travels with the saved session: its
 complete `MEMORY.md` index and topic files shared by the repository's worktrees.
-Returned memory stays in the isolated returned Claude config, preserving other
-laptop sessions' canonical memory. `--sync` watches selected workspace files, not
+Return brings back the memory files that changed in the sandbox. If one also changed
+on your computer, yours stays and return names the other one. A session with
+teammates keeps its returned memory in its own Claude config. `--sync` watches selected workspace files, not
 config memory. This default-memory scope does not promise custom memory locations
 or per-agent memory overrides.
+
+### Claude's permission mode and auto mode rules
+
+A teleported Claude session keeps its permission mode, also when you return it. If
+Claude can't use that mode in the sandbox, a line in its window says so.
+
+Your own auto mode rules go along too: the `autoMode` part of
+`~/.claude/settings.json`, with `environment`, `allow`, `soft_deny`, `hard_deny`
+and `classifyAllShell`. Teleport says how many rules it takes. Other settings, such
+as permission rules, hooks and what your organisation manages, don't go along.
+
+Rules can name private systems, for example `artifacts.example.com`. They are stored
+in the sandbox, and Claude can quote them in the conversation, which Aient shows to
+your organisation. Keep secrets out of them. To leave the rules on your computer:
+
+```sh
+aient teleport "fix-login" --agent claude --auto-mode-rules=false
+```
+
+To make that your default, put this line into `~/.aient/config.yaml` on your
+computer. Teleport ignores it in a project's own `.aient/config.yaml`, so a
+repository can't leave your rules behind. Older versions of the CLI refuse a line
+that they don't know.
+
+```yaml
+auto-mode-rules: false
+```
+
+Without your rules, Claude blocks more in auto mode, such as a push to another
+organisation that you trust, and it doesn't know what you forbade yourself.
+
+- A rule that names the project folder names its folder in the sandbox there. Other
+  paths stay as you wrote them, and may not exist in the sandbox.
+- A session gets the rules when it starts. If you change them later, they apply the
+  next time that you teleport, not when you connect again.
+- What you change in the sandbox stays there. Return doesn't touch your settings.
 
 Aient shows a teleported session as a Thread, and prints the link: members of
 your organisation can read the conversation, write to the agent and stop its turn.
@@ -188,7 +224,8 @@ A sleeping laptop has no running observer to copy files.
 While you are attached, the sync writes nothing over the agent's screen. A
 problem, such as a file that changed on both sides, shows in the status line at
 the bottom. After you detach, the CLI prints how many files it copied and lists
-the problems. `session watch --sync` prints both as they happen. Technical
+the problems. `session watch --sync` prints both as they happen, and
+ends when the session stops. Technical
 details are in `~/.aient/native-sessions/<execution-id>.sync.log`; the summary
 names the file when there was a problem, or always with `--verbose`.
 
@@ -215,19 +252,56 @@ aient sandbox session stop native-work --agent claude
 aient teleport return native-work --agent claude --resume
 ```
 
-Return creates a fresh local envelope beside the original, preserving every
-associated checkout's remote Git commits, staged and unstaged changes, deletions,
-nonignored new files and selected initialized child repositories.
-`--output /absolute/new/envelope` names that envelope, preserving the checkout
-layout under `trees/`. Resume selects the mapped primary checkout, which need
-not be `trees/root`. `--resume` launches the local native agent there and resumes
-the saved conversation. Omitting it completes the download and prints a resume
-command. Team export needs no local Claude binary: it prints an
+### Bring a session back
+
+`aient teleport return` puts the work into the project and the Git worktrees that
+the session left: commits, staged and unstaged changes, deletions, new files that
+Git doesn't ignore, and the submodules that you selected. A worktree that Claude's
+subagents made in the sandbox is made in your project too. The conversation
+continues under its old ID in the same folder. `--resume` opens it at once;
+without it, the command prints how.
+
+Return compares both sides with the state at teleport, or after the last `--sync`:
+
+- Your branch moves forward to the sandbox's commits if it has none of its own
+  since then. The command prints how to undo that.
+- What the sandbox hadn't committed arrives uncommitted. Return never commits.
+- What you changed stays. If both sides changed a file in different places, you get
+  both changes, and your earlier version is kept in `~/.aient/replaced-files`.
+- If both sides have commits, or both changed the same lines, return starts a Git
+  merge in the project and names the files with conflicts. Finish it with `git add` and
+  `git commit`, undo it with `git merge --abort`, or continue the conversation there
+  and let the agent resolve them. If the sandbox also had uncommitted files, run the
+  same return command after your commit to get them.
+- A merge only starts if `git status` shows no changes of yours, so that undoing it
+  can't lose anything. Otherwise your project stays as it is. The sandbox's commits
+  are in it as `aient/NAME/BRANCH`, and the command says what to do first:
+
+  ```sh
+  git stash -u
+  aient teleport return native-work --agent claude
+  git stash pop
+  ```
+
+`--overwrite-local` takes the sandbox's version of files that both sides changed.
+Yours are kept in `~/.aient/replaced-files`. If you continued the conversation on
+your computer meanwhile, both stay: the sandbox's one gets a new ID.
+
+The work is checked and on your computer before the project changes and before the
+sandbox is deleted. If return is interrupted, run it again: it goes on where it
+stopped, also without the sandbox. Until then, `aient teleport` and
+`aient sandbox sync` refuse a half-updated project and name that command.
+
+`--output /absolute/new/folder` leaves the project alone and makes a new checkout.
+If the session used several worktrees beside each other, each one gets a folder in
+it. The conversation there is a copy with its own ID.
+
+A session with teammates still returns to a new folder with a Claude config of its
+own. Export needs no local Claude binary: it prints an
 `aient teleport return ... --resume` command, which requires qualified Claude Code
 2.1.314 when you choose to resume.
-Verified return inputs survive interruption; a completed return retries offline
-only while its destination still matches. Later local edits and the original
-checkout are preserved. After timeout or cancellation with `session stop`, use
+
+After timeout or cancellation with `session stop`, use
 the same return command to recover the last persisted conversation and files.
 Return requires a recorded native process identity and fresh proof that it and
 its process group and terminal session have no live writers. Missing proof,
@@ -239,7 +313,7 @@ accepted native credential updates to a private host backup and propagates
 them to tracked sandboxes with the same native login and Aient identity.
 Reconnect catches up unavailable sandboxes. Claude updates follow increasing
 credential expiry; changed Codex credentials follow arrival order. Return
-carries accepted credentials into an isolated local native configuration.
+brings an accepted renewal back to the login on your computer.
 Credentials travel separately from source code and conversation history.
 
 Claude login transfers contain only `claudeAiOauth`. Each destination retains its
@@ -249,17 +323,16 @@ have separate private backups and propagation targets. Changing the local login
 keeps the existing sandbox sessions bound to their original account. Changed login
 records require matching account proof before propagation. If that proof is
 unavailable, affected credential stores remain intact while terminal access and
-workspace synchronization continue. Return preserves the selected sandbox login
-inside its fresh isolated configuration and preserves the canonical local login
-when safe write-back cannot be established. If the canonical Claude login has
+workspace synchronization continue. Return preserves the canonical local login
+when safe write-back cannot be established, and says so. For a session with
+teammates, the selected sandbox login is in its isolated configuration. If the canonical Claude login has
 both tokens blank or missing, Aient leaves it signed out instead of restoring it
 from a sandbox or backup. Same-account guest updates can still enter the private
-backup; return uses the accepted login in its isolated configuration without
-changing the canonical login. A saved login may still require native sign-in.
+backup; return leaves the canonical login as it is. A saved login may still require native sign-in.
 
 A cleared Claude login or a missing native login file no longer blocks returning
-saved work. Return preserves the conversation, selected worktrees and isolated
-configuration. It uses the session's existing accepted private backup when
+saved work. The agent then uses the login on your computer. For a session with
+teammates, return uses the session's existing accepted private backup when
 available; otherwise it saves the work without a login and prints native sign-in
 guidance. Claude's backup remains bound to the same account and organization.
 This does not restore a blank canonical login or guarantee that a saved refresh
