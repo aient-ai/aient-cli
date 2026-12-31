@@ -70,7 +70,9 @@ A login that stands in a file of the project itself, such as `.mcp.json`, still 
 the sandbox with that file, and the agent can read it. To keep it out, write `${NAME}`
 in the file and the value into your environment.
 
-When a server gets new tools later, your sessions don't get them until you choose again.
+The CLI remembers your choice for the folder. It asks again when the folder or your
+organisation has a new server. When a server gets new tools later, your sessions don't
+get them until you choose again.
 
 Only your sessions use the servers that you connected, also while a colleague
 steers one. To choose again, add `--choose-tools`. To see your connections, run:
