@@ -57,6 +57,28 @@ Codex keeps and renews that login in the sandbox. Return and
 To keep your Claude or Codex login off the sandbox altogether, teleport with
 [your own model proxy](model-proxy.md).
 
+## Take your MCP servers along
+
+The first teleport from a folder asks which tools the session gets: Aient's own,
+the MCP servers that Claude or Codex uses there on your computer, and those of your
+organisation. Aient keeps the logins and makes the calls, and gives no login to the
+sandbox. For a server with a sign-in page, sign in once in your browser. If a server's
+settings hold a secret, the CLI asks before it hands it to Aient. Servers that run
+as a program on your computer stay behind.
+
+A login that stands in a file of the project itself, such as `.mcp.json`, still goes to
+the sandbox with that file, and the agent can read it. To keep it out, write `${NAME}`
+in the file and the value into your environment.
+
+When a server gets new tools later, your sessions don't get them until you choose again.
+
+Only your sessions use the servers that you connected, also while a colleague
+steers one. To choose again, add `--choose-tools`. To see your connections, run:
+
+```sh
+aient environment mcp list --mine --environment ENV_ID
+```
+
 ## Native Claude Code and Codex sessions
 
 Continue a stopped local native session in an existing Aient sandbox, then bring
