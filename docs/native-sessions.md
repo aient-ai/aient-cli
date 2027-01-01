@@ -54,8 +54,22 @@ workspace's permissions. A code works for 15 minutes, then you get a new one.
 Codex keeps and renews that login in the sandbox. Return and
 `aient sandbox delete` sign it out again.
 
+If you start Claude with `--sandbox-login --detach`, the session can't work until
+you attach and type `/login`. The command says so and shows how to attach.
+
 To keep your Claude or Codex login off the sandbox altogether, teleport with
 [your own model proxy](model-proxy.md).
+
+## Let the agent try out its web page
+
+The sandbox has a desktop with Chrome. A teleported Claude can open the web page
+or app that it built, click through it and take screenshots. You don't have to
+set anything up. Ask for it as you would ask a person: "Open the page and
+check that adding a todo works."
+
+A desktop lasts up to 10 minutes, less with a video on the screen. After that,
+the agent gets a new one with an empty browser, which can take a minute, and
+opens the page again.
 
 ## Take your MCP servers along
 
